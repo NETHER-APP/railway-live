@@ -4,49 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d16">
+<meta name="description" content="Peta jaringan kereta Jabodetabek dengan jalur dan stasiun berbasis OpenStreetMap.">
 <title>Railway Live — Jabodetabek</title>
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#080d16;--panel:rgba(13,21,34,.92);--line:rgba(155,180,210,.16);--muted:#91a1b8;--text:#edf4ff;--accent:#6bd5c4}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,select{font:inherit;color:inherit}button{cursor:pointer}.app{height:100dvh;position:relative}.map-wrap,#map,#three-view{position:absolute;inset:0}.maplibregl-ctrl-attrib{font-size:10px}.topbar{position:absolute;z-index:5;top:14px;left:14px;right:14px;display:flex;align-items:center;gap:12px;pointer-events:none}.brand,.toolbar,.panel,.status{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(18px);box-shadow:0 12px 40px #0005;border-radius:16px}.brand{padding:10px 14px;display:flex;align-items:center;gap:10px;pointer-events:auto}.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,#9df3dc,#36a6a1);display:grid;place-items:center;color:#08201d;font-weight:900}.brand strong{letter-spacing:.02em}.brand small{display:block;color:var(--muted);font-size:11px}.toolbar{margin-left:auto;padding:7px;display:flex;gap:6px;pointer-events:auto}.toolbar button,.mode button,.panel button{border:0;border-radius:10px;padding:9px 12px;background:#ffffff0a}.toolbar button.active,.mode button.active{background:#b7f4e7;color:#08211d;font-weight:700}.panel{position:absolute;z-index:4;left:14px;top:82px;width:300px;max-height:calc(100% - 110px);overflow:auto;padding:16px}.panel h2{font-size:15px;margin:0 0 12px}.field{display:grid;gap:6px;margin:12px 0}.field label,.muted{color:var(--muted);font-size:12px}.field select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#111d2d}.divider{height:1px;background:var(--line);margin:14px 0}.notice{padding:11px;border:1px solid #d6a84a44;background:#d6a84a12;border-radius:12px;color:#f2d99c;font-size:12px}.stat{display:flex;justify-content:space-between;gap:10px;margin:10px 0}.stat span:first-child{color:var(--muted)}.status{position:absolute;z-index:4;bottom:16px;left:14px;padding:9px 12px;font-size:12px;color:var(--muted)}.mode{position:absolute;z-index:4;bottom:16px;right:14px;display:flex;gap:5px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(18px)}.mode button{padding:9px 14px}.maplibregl-ctrl-group{background:#101a29!important}.maplibregl-ctrl-group button{filter:invert(.85)}.maplibregl-popup-content{background:#101a29;color:#edf4ff;border:1px solid var(--line);border-radius:12px}.maplibregl-popup-tip{border-top-color:#101a29!important}.hidden{display:none!important}
-@media(max-width:700px){.topbar{top:8px;left:8px;right:8px}.brand{padding:8px 10px}.brand small{display:none}.toolbar{gap:2px;padding:5px}.toolbar button{padding:8px;font-size:12px}.panel{left:8px;right:8px;top:auto;bottom:66px;width:auto;max-height:42dvh;padding:13px}.status{left:8px;bottom:14px;font-size:10px}.mode{right:8px;bottom:8px}.mode button{padding:8px 10px;font-size:12px}}
+:root{color-scheme:dark;--bg:#080d16;--panel:rgba(13,21,34,.94);--line:rgba(155,180,210,.16);--muted:#91a1b8;--text:#edf4ff;--accent:#75e0cd}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,select{font:inherit;color:inherit}button{cursor:pointer}.app{height:100dvh;position:relative}.map-wrap,#map{position:absolute;inset:0}.maplibregl-ctrl-attrib{font-size:10px}.topbar{position:absolute;z-index:5;top:14px;left:14px;right:14px;display:flex;align-items:center;gap:12px;pointer-events:none}.brand,.toolbar,.panel,.status{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(18px);box-shadow:0 12px 40px #0005;border-radius:16px}.brand{padding:10px 14px;display:flex;align-items:center;gap:10px;pointer-events:auto}.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,#a4f4df,#36a6a1);display:grid;place-items:center;color:#08201d;font-weight:900}.brand strong{letter-spacing:.02em}.brand small{display:block;color:var(--muted);font-size:11px}.toolbar{margin-left:auto;padding:7px;display:flex;gap:6px;pointer-events:auto}.toolbar button,.panel button{border:0;border-radius:10px;padding:9px 12px;background:#ffffff0a}.toolbar button:hover,.panel button:hover{background:#ffffff18}.panel{position:absolute;z-index:4;left:14px;top:82px;width:310px;max-height:calc(100% - 110px);overflow:auto;padding:16px}.panel h2{font-size:15px;margin:0 0 12px}.field{display:grid;gap:6px;margin:12px 0}.field label,.muted{color:var(--muted);font-size:12px}.field select{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#111d2d}.divider{height:1px;background:var(--line);margin:14px 0}.notice{padding:11px;border:1px solid #d6a84a44;background:#d6a84a12;border-radius:12px;color:#f2d99c;font-size:12px}.stat{display:flex;justify-content:space-between;gap:10px;margin:9px 0}.stat span:first-child{color:var(--muted)}.status{position:absolute;z-index:4;bottom:16px;left:14px;padding:9px 12px;font-size:11px;color:var(--muted);max-width:calc(100% - 28px)}.legend{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 2px;font-size:11px;color:var(--muted)}.legend i{display:inline-block;width:17px;height:4px;border-radius:4px;background:#75e0cd;vertical-align:middle;margin-right:5px}.legend .station-dot{width:8px;height:8px;border:2px solid #75e0cd;background:#10202b;border-radius:50%;height:8px}.loading{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.pulse{width:7px;height:7px;border-radius:50%;background:#e5bd62;box-shadow:0 0 0 4px #e5bd6222}.maplibregl-ctrl-group{background:#101a29!important}.maplibregl-ctrl-group button{filter:invert(.85)}.maplibregl-popup-content{background:#101a29;color:#edf4ff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #0008}.maplibregl-popup-tip{border-top-color:#101a29!important}.hidden{display:none!important}
+@media(max-width:700px){.topbar{top:8px;left:8px;right:8px}.brand{padding:8px 10px}.brand small{display:none}.toolbar{gap:2px;padding:5px}.toolbar button{padding:8px;font-size:12px}.panel{left:8px;right:8px;top:auto;bottom:66px;width:auto;max-height:43dvh;padding:13px}.status{left:8px;bottom:8px;font-size:10px}.maplibregl-ctrl-bottom-right{bottom:52px!important}}
 </style>
 </head>
 <body>
 <div class="app">
- <div class="map-wrap"><div id="map"></div><canvas id="three-view" class="hidden"></canvas></div>
+ <div class="map-wrap"><div id="map"></div></div>
  <header class="topbar">
-  <div class="brand"><div class="logo">R</div><div><strong>RAILWAY LIVE</strong><small>Jabodetabek network explorer</small></div></div>
+  <div class="brand"><div class="logo">R</div><div><strong>RAILWAY LIVE</strong><small>Jabodetabek railway map</small></div></div>
   <div class="toolbar"><button id="locate" title="Gunakan lokasi saya">◎ Lokasi</button><button id="reset" title="Kembali ke Jabodetabek">⌖ Reset</button></div>
  </header>
  <aside class="panel">
   <h2>Jelajahi jaringan</h2>
   <div class="field"><label for="area">Wilayah</label><select id="area"><option value="all">Jabodetabek</option><option value="jakarta">Jakarta</option><option value="bekasi">Bekasi</option><option value="bogor">Bogor</option><option value="depok">Depok</option><option value="tangerang">Tangerang</option></select></div>
-  <div class="field"><label for="network">Jaringan</label><select id="network"><option value="all">Semua jaringan</option><option>KRL Commuter Line</option><option>MRT Jakarta</option><option>LRT Jabodebek</option><option>Kereta Bandara</option><option>Antarkota</option></select></div>
+  <div class="field"><label for="network">Jaringan / operator</label><select id="network"><option value="all">Semua jalur</option><option value="krl">KRL Commuter Line</option><option value="mrt">MRT Jakarta</option><option value="lrt">LRT</option><option value="airport">Kereta Bandara</option><option value="kai">Kereta antarkota / KAI</option></select></div>
+  <div class="legend"><span><i></i> Jalur rel</span><span><i class="station-dot"></i> Stasiun</span></div>
   <div class="divider"></div>
   <h2>Informasi pilihan</h2>
-  <div id="selection" class="muted">Pilih lokasi pada peta untuk melihat koordinatnya. Data stasiun terperinci akan ditambahkan dari dataset jaringan yang tervalidasi.</div>
+  <div id="selection" class="muted">Memuat data jaringan. Ketuk simbol stasiun atau jalur rel untuk melihat detail objek.</div>
   <div class="divider"></div>
-  <div class="notice">DATA POSISI LIVE BELUM TERHUBUNG<br>Kereta tidak digerakkan secara fiktif. Peta menampilkan basemap geografis; feed posisi aktual akan diintegrasikan setelah sumbernya terverifikasi.</div>
-  <div class="stat"><span>Mode peta</span><strong id="mode-label">2D · Top-down</strong></div>
-  <div class="stat"><span>Area awal</span><strong>Jabodetabek</strong></div>
+  <div class="stat"><span>Stasiun terpetakan</span><strong id="station-count">—</strong></div>
+  <div class="stat"><span>Segmen jalur</span><strong id="track-count">—</strong></div>
+  <div class="stat"><span>Sumber peta</span><strong>OpenStreetMap</strong></div>
+  <div id="data-state" class="loading"><i class="pulse"></i><span>Menghubungkan ke data OpenStreetMap…</span></div>
+  <div class="divider"></div>
+  <div class="notice">POSISI KERETA BELUM LIVE<br>Jalur dan stasiun berasal dari data peta. Tidak ada ikon kereta bergerak atau estimasi posisi yang ditampilkan sebagai GPS aktual.</div>
  </aside>
- <div class="status">Peta © OpenStreetMap contributors · MapLibre</div>
- <nav class="mode" aria-label="Mode visualisasi"><button id="mode2d" class="active">2D</button><button id="mode3d">3D</button></nav>
+ <div class="status">© OpenStreetMap contributors · Peta menggunakan MapLibre GL</div>
 </div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script type="module">
-import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
-const center=[106.8456,-6.2088], bounds={all:[106.45,-6.85,107.25,-5.95],jakarta:[106.65,-6.38,106.98,-6.05],bekasi:[106.85,-6.45,107.15,-6.15],bogor:[106.65,-6.75,106.95,-6.45],depok:[106.72,-6.48,106.9,-6.3],tangerang:[106.55,-6.3,106.78,-6.05]};
+<script>
+const center=[106.8456,-6.2088], bounds={all:[106.38,-6.92,107.38,-5.85],jakarta:[106.62,-6.38,107.02,-6.05],bekasi:[106.82,-6.48,107.25,-6.12],bogor:[106.58,-6.82,107.02,-6.42],depok:[106.68,-6.52,106.94,-6.28],tangerang:[106.48,-6.42,106.82,-6.02]};
 const map=new maplibregl.Map({container:'map',style:'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',center,zoom:9.3,attributionControl:true});map.addControl(new maplibregl.NavigationControl({showCompass:true}),'bottom-right');
-map.on('click',e=>{document.getElementById('selection').innerHTML='<div class="stat"><span>Koordinat</span><strong>'+e.lngLat.lat.toFixed(5)+', '+e.lngLat.lng.toFixed(5)+'</strong></div><div class="muted">Belum ada objek stasiun terverifikasi tepat pada titik ini.</div>';});
-document.getElementById('area').addEventListener('change',e=>{const b=bounds[e.target.value]||bounds.all;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:55,duration:900});});
-document.getElementById('reset').onclick=()=>map.flyTo({center,zoom:9.3,duration:900});
-document.getElementById('locate').onclick=()=>{if(!navigator.geolocation){alert('Browser tidak mendukung lokasi.');return;}navigator.geolocation.getCurrentPosition(p=>map.flyTo({center:[p.coords.longitude,p.coords.latitude],zoom:12,duration:1000}),()=>alert('Izin lokasi tidak tersedia.'));};
-const canvas=document.getElementById('three-view');let renderer,scene,camera,frame;
-function start3d(){if(renderer)return;renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));scene=new THREE.Scene();scene.background=new THREE.Color(0x080d16);camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);camera.position.set(0,7,11);scene.add(new THREE.HemisphereLight(0xbad8ff,0x182335,2));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(4,8,5);scene.add(light);const grid=new THREE.GridHelper(24,24,0x477b83,0x263849);scene.add(grid);const railMat=new THREE.MeshStandardMaterial({color:0x91a7b9,metalness:.75,roughness:.3});for(const x of [-.7,.7]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.09,.08,18),railMat);rail.position.x=x;scene.add(rail);}for(let z=-8;z<=8;z+=.8){const sleeper=new THREE.Mesh(new THREE.BoxGeometry(2.2,.09,.18),new THREE.MeshStandardMaterial({color:0x725d4a}));sleeper.position.z=z;scene.add(sleeper);}const note=document.createElement('div');note.textContent='Pratinjau infrastruktur 3D · model kereta belum dimuat';note.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:12px 16px;background:#0d1522dd;border:1px solid #ffffff22;border-radius:12px;color:#dbe8f7;font:12px system-ui;pointer-events:none';canvas.parentElement.appendChild(note);function draw(){frame=requestAnimationFrame(draw);renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.render(scene,camera);}draw();}
-function setMode(is3d){document.getElementById('map').classList.toggle('hidden',is3d);canvas.classList.toggle('hidden',!is3d);document.getElementById('mode2d').classList.toggle('active',!is3d);document.getElementById('mode3d').classList.toggle('active',is3d);document.getElementById('mode-label').textContent=is3d?'3D · Infrastruktur':'2D · Top-down';if(is3d)start3d();}
-document.getElementById('mode2d').onclick=()=>setMode(false);document.getElementById('mode3d').onclick=()=>setMode(true);
-addEventListener('resize',()=>{if(renderer)renderer.setSize(innerWidth,innerHeight,false);});
+const $=id=>document.getElementById(id);
+const setState=(message,error=false)=>{$('data-state').innerHTML='<i class="pulse"></i><span>'+message+'</span>';$('data-state').style.color=error?'#f0bd7a':''};
+const esc=s=>String(s||'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tagsToProps(tags={}){return {name:tags.name||tags['name:id']||'',operator:tags.operator||'',network:tags.network||'',railway:tags.railway||'',ref:tags.ref||'',line:tags.line||'',station:tags.station||'',public_transport:tags.public_transport||'',wikidata:tags.wikidata||''};}
+function convertOSM(data){
+ const tracks=[],stations=[];
+ for(const el of data.elements||[]){
+  const p=tagsToProps(el.tags);
+  if(el.type==='way'&&el.geometry&&el.geometry.length>1&&['rail','light_rail','subway','narrow_gauge','tram'].includes(el.tags?.railway)){
+   tracks.push({type:'Feature',id:'w'+el.id,properties:p,geometry:{type:'LineString',coordinates:el.geometry.map(n=>[n.lon,n.lat])}});
+  }
+  const isStation=['station','halt','tram_stop','stop'].includes(el.tags?.railway)||el.tags?.public_transport==='station';
+  if(isStation){
+   let c=el.type==='node'?[el.lon,el.lat]:el.center?[el.center.lon,el.center.lat]:null;
+   if(c&&c.every(Number.isFinite))stations.push({type:'Feature',id:el.type[0]+el.id,properties:p,geometry:{type:'Point',coordinates:c}});
+  }
+ }
+ return {tracks:{type:'FeatureCollection',features:tracks},stations:{type:'FeatureCollection',features:stations}};
+}
+const bbox=[-6.92,106.38,-5.85,107.38];
+const query='[out:json][timeout:40];(way["railway"~"^(rail|light_rail|subway|narrow_gauge|tram)$"]('+bbox.join(',')+');node["railway"~"^(station|halt|tram_stop|stop)$"]('+bbox.join(',')+');way["railway"~"^(station|halt)$"]('+bbox.join(',')+');node["public_transport"="station"]('+bbox.join(',')+'););out body geom;';
+async function getNetworkData(){
+ const key='railway-live-osm-jabodetabek-v1';
+ try{const saved=localStorage.getItem(key);if(saved){const obj=JSON.parse(saved);if(Date.now()-obj.time<86400000)return obj.data;}}catch(e){}
+ const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+ let lastError;
+ for(const endpoint of endpoints){
+  try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),50000);const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query),signal:controller.signal});clearTimeout(timer);if(!res.ok)throw new Error('Overpass HTTP '+res.status);const json=await res.json();const converted=convertOSM(json);if(!converted.tracks.features.length&&!converted.stations.features.length)throw new Error('Data jaringan kosong');try{localStorage.setItem(key,JSON.stringify({time:Date.now(),data:converted}));}catch(e){}return converted;}catch(e){lastError=e;}
+ }
+ throw lastError||new Error('Data jaringan tidak dapat dimuat');
+}
+function addLayers(data){
+ map.addSource('rail-tracks',{type:'geojson',data:data.tracks,lineMetrics:true});
+ map.addLayer({id:'rail-casing',type:'line',source:'rail-tracks',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#07131b','line-width':['interpolate',['linear'],['zoom'],7,3,12,7,16,11],'line-opacity':.95}});
+ map.addLayer({id:'rail-lines',type:'line',source:'rail-tracks',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['match',['get','railway'],'subway','#a78bfa','light_rail','#f4b95f','tram','#f4b95f','#69d9c8'],'line-width':['interpolate',['linear'],['zoom'],7,1.5,12,3,16,5],'line-opacity':.95}});
+ map.addSource('rail-stations',{type:'geojson',data:data.stations});
+ map.addLayer({id:'station-halo',type:'circle',source:'rail-stations',paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,3,12,5,16,7],'circle-color':'#75e0cd','circle-opacity':.2}});
+ map.addLayer({id:'station-points',type:'circle',source:'rail-stations',paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,1.8,11,3.2,15,5],'circle-color':'#10202b','circle-stroke-color':'#8debd9','circle-stroke-width':1.6}});
+ map.addLayer({id:'station-labels',type:'symbol',source:'rail-stations',minzoom:11.2,layout:{'text-field':['coalesce',['get','name'],'Stasiun'], 'text-font':['Open Sans Regular'], 'text-size':['interpolate',['linear'],['zoom'],11,10,15,12], 'text-offset':[0,1.1], 'text-anchor':'top','text-allow-overlap':false},paint:{'text-color':'#e6f4f3','text-halo-color':'#09131d','text-halo-width':1.5}});
+ $('station-count').textContent=data.stations.features.length.toLocaleString('id-ID');$('track-count').textContent=data.tracks.features.length.toLocaleString('id-ID');
+}
+function networkMatch(p,mode){const s=(p.operator+' '+p.network+' '+p.name+' '+p.line).toLowerCase();if(mode==='all')return true;if(mode==='krl')return /commuter|kci|krl/.test(s);if(mode==='mrt')return /mrt/.test(s);if(mode==='lrt')return /lrt/.test(s);if(mode==='airport')return /railink|bandara|airport/.test(s);if(mode==='kai')return /kai|kereta api indonesia|antar kota|antarkota/.test(s);return true;}
+let allData=null;
+function applyNetworkFilter(){if(!allData)return;const mode=$('network').value;const trackFeatures=allData.tracks.features.filter(f=>networkMatch(f.properties,mode));const stationFeatures=allData.stations.features.filter(f=>networkMatch(f.properties,mode));map.getSource('rail-tracks')?.setData({type:'FeatureCollection',features:trackFeatures});map.getSource('rail-stations')?.setData({type:'FeatureCollection',features:stationFeatures});$('station-count').textContent=stationFeatures.length.toLocaleString('id-ID');$('track-count').textContent=trackFeatures.length.toLocaleString('id-ID');}
+map.on('load',async()=>{try{setState('Mengambil jalur rel dan stasiun…');allData=await getNetworkData();addLayers(allData);setState('Data jaringan berhasil dimuat · cache 24 jam');$('selection').textContent='Pilih simbol stasiun atau jalur rel untuk melihat informasi dari OpenStreetMap.';}catch(err){console.error(err);setState('Gagal memuat data. Coba muat ulang beberapa saat lagi.',true);$('selection').textContent='Data jaringan belum tersedia. Periksa koneksi internet lalu muat ulang halaman.';}});
+$('area').addEventListener('change',e=>{const b=bounds[e.target.value]||bounds.all;map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:55,duration:900});});
+$('network').addEventListener('change',applyNetworkFilter);
+$('reset').onclick=()=>{ $('area').value='all';map.fitBounds([[bounds.all[0],bounds.all[1]],[bounds.all[2],bounds.all[3]]],{padding:45,duration:900});};
+$('locate').onclick=()=>{if(!navigator.geolocation){setState('Browser tidak mendukung geolokasi.',true);return;}navigator.geolocation.getCurrentPosition(p=>map.flyTo({center:[p.coords.longitude,p.coords.latitude],zoom:12,duration:1100}),()=>setState('Izin lokasi ditolak atau lokasi tidak tersedia.',true),{enableHighAccuracy:false,timeout:10000});};
+function showFeature(f,kind){const p=f.properties||{},coords=f.geometry.type==='Point'?f.geometry.coordinates:null;const html='<strong>'+esc(p.name|| (kind==='station'?'Stasiun tanpa nama':'Segmen jalur rel'))+'</strong><div class="muted" style="margin-top:7px">Objek '+(kind==='station'?'stasiun':'jalur rel')+' · OpenStreetMap</div>'+[['Operator',p.operator],['Jaringan',p.network],['Jenis rel',p.railway],['Kode / referensi',p.ref]].filter(x=>x[1]).map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+esc(x[1])+'</strong></div>').join('')+(coords?'<div class="stat"><span>Koordinat</span><strong>'+coords[1].toFixed(5)+', '+coords[0].toFixed(5)+'</strong></div>':'')+'<div class="muted" style="margin-top:8px">Detail layanan dan jadwal belum terhubung.</div>';$('selection').innerHTML=html;}
+map.on('click','station-points',e=>{const f=e.features?.[0];if(!f)return;showFeature(f,'station');new maplibregl.Popup({closeButton:true,offset:10}).setLngLat(e.lngLat).setHTML('<strong>'+esc(f.properties.name||'Stasiun')+'</strong><div style="font-size:11px;color:#9aabc0">Stasiun · OpenStreetMap</div>').addTo(map);});
+map.on('click','rail-lines',e=>{const f=e.features?.[0];if(f)showFeature(f,'track');});
+map.on('mouseenter','station-points',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','station-points',()=>map.getCanvas().style.cursor='');
+map.on('mouseenter','rail-lines',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','rail-lines',()=>map.getCanvas().style.cursor='');
 </script>
-</body></html>
+</body>
+</html>
