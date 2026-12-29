@@ -81,7 +81,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
   <div class="field"><label for="station-search">Cari stasiun</label><div class="search-wrap"><span>⌕</span><input id="station-search" type="search" list="station-options" placeholder="Ketik nama stasiun…" autocomplete="off" aria-label="Cari nama stasiun"><datalist id="station-options"></datalist></div></div>
   <div class="field"><label for="area">Fokus wilayah (kamera)</label><select id="area"><option value="all">Jabodetabek</option><option value="jakarta">Jakarta</option><option value="bekasi">Bekasi</option><option value="bogor">Bogor</option><option value="depok">Depok</option><option value="tangerang">Tangerang</option></select></div>
   <div class="field"><label for="network">Filter jaringan / operator</label><select id="network"><option value="all">Semua jalur</option><option value="krl">KRL Commuter Line</option><option value="mrt">MRT Jakarta</option><option value="lrt">LRT</option><option value="airport">Kereta Bandara</option><option value="kai">Kereta antarkota / KAI</option></select></div>
-  <div class="filter-note">Ketersediaan filter mengikuti tag jaringan yang tercatat di OpenStreetMap.</div>
+  <div class="filter-note">Filter memakai metadata operator dan relasi rute yang tersedia di OpenStreetMap; data yang tidak memiliki metadata mungkin belum terklasifikasi.</div>
   <div class="legend"><span><i></i> Jalur rel</span><span><i class="station-dot"></i> Stasiun</span></div>
   <div class="divider"></div>
   <div class="section-title-row"><h3>Objek dipilih</h3></div>
@@ -102,11 +102,18 @@ const map=new maplibregl.Map({container:'map',style:'https://basemaps.cartocdn.c
 const $=id=>document.getElementById(id);
 const setState=(message,error=false)=>{$('data-state').innerHTML='<i class="pulse"></i><span>'+message+'</span>';$('data-state').style.color=error?'#f0bd7a':''};
 const esc=s=>String(s||'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function tagsToProps(tags={}){return {name:tags.name||tags['name:id']||'',operator:tags.operator||'',network:tags.network||'',railway:tags.railway||'',ref:tags.ref||'',line:tags.line||'',station:tags.station||'',public_transport:tags.public_transport||'',wikidata:tags.wikidata||''};}
+function tagsToProps(tags={}){return {name:tags.name||tags['name:id']||'',operator:tags.operator||'',network:tags.network||'',railway:tags.railway||'',ref:tags.ref||'',line:tags.line||'',route:tags.route||'',routeName:tags.route_name||'',routeRef:tags.route_ref||'',railwayRef:tags['railway:ref']||'',description:tags.description||'',station:tags.station||'',public_transport:tags.public_transport||'',wikidata:tags.wikidata||''};}
+function mergeRouteMeta(base,extra){const out={...base};for(const k of ['operator','network','line','route','routeName','routeRef','ref'])if(!out[k]&&extra[k])out[k]=extra[k];return out;}
 function convertOSM(data){
- const tracks=[],stations=[];
+ const tracks=[],stations=[],routeWays=new Map(),routeNodes=new Map();
+ for(const rel of data.elements||[]){
+  if(rel.type!=='relation'||!rel.members)continue;
+  const rp=tagsToProps({...rel.tags,routeName:rel.tags?.name||''});
+  for(const m of rel.members){if(m.type==='way')routeWays.set(m.ref,mergeRouteMeta(routeWays.get(m.ref)||{},rp));if(m.type==='node'&&/stop|platform|station/.test(m.role||''))routeNodes.set(m.ref,mergeRouteMeta(routeNodes.get(m.ref)||{},rp));}
+ }
  for(const el of data.elements||[]){
-  const p=tagsToProps(el.tags);
+  if(el.type==='relation')continue;
+  const p=mergeRouteMeta(tagsToProps(el.tags),el.type==='way'?routeWays.get(el.id)||{}:routeNodes.get(el.id)||{});
   if(el.type==='way'&&el.geometry&&el.geometry.length>1&&['rail','light_rail','subway','narrow_gauge','tram'].includes(el.tags?.railway)){
    tracks.push({type:'Feature',id:'w'+el.id,properties:p,geometry:{type:'LineString',coordinates:el.geometry.map(n=>[n.lon,n.lat])}});
   }
@@ -119,9 +126,9 @@ function convertOSM(data){
  return {tracks:{type:'FeatureCollection',features:tracks},stations:{type:'FeatureCollection',features:stations}};
 }
 const bbox=[-6.92,106.38,-5.85,107.38];
-const query='[out:json][timeout:40];(way["railway"~"^(rail|light_rail|subway|narrow_gauge|tram)$"]('+bbox.join(',')+');node["railway"~"^(station|halt|tram_stop|stop)$"]('+bbox.join(',')+');way["railway"~"^(station|halt)$"]('+bbox.join(',')+');node["public_transport"="station"]('+bbox.join(',')+'););out body geom;';
+const query='[out:json][timeout:55];(way["railway"~"^(rail|light_rail|subway|narrow_gauge|tram)$"]('+bbox.join(',')+');node["railway"~"^(station|halt|tram_stop|stop)$"]('+bbox.join(',')+');way["railway"~"^(station|halt)$"]('+bbox.join(',')+');node["public_transport"="station"]('+bbox.join(',')+');relation["type"="route"]["route"~"^(train|subway|light_rail|tram)$"]('+bbox.join(',')+'););out body geom;';
 async function getNetworkData(){
- const key='railway-live-osm-jabodetabek-v1';
+ const key='railway-live-osm-jabodetabek-v2';
  try{const saved=localStorage.getItem(key);if(saved){const obj=JSON.parse(saved);if(Date.now()-obj.time<86400000)return obj.data;}}catch(e){}
  const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
  let lastError;
@@ -144,7 +151,7 @@ function addLayers(data){
  map.on('mouseenter','rail-lines',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','rail-lines',()=>map.getCanvas().style.cursor='');
  $('station-count').textContent=data.stations.features.length.toLocaleString('id-ID');$('track-count').textContent=data.tracks.features.length.toLocaleString('id-ID');
 }
-function networkMatch(p,mode){const s=(p.operator+' '+p.network+' '+p.name+' '+p.line).toLowerCase();if(mode==='all')return true;if(mode==='krl')return /commuter|kci|krl/.test(s);if(mode==='mrt')return /mrt/.test(s);if(mode==='lrt')return /lrt/.test(s);if(mode==='airport')return /railink|bandara|airport/.test(s);if(mode==='kai')return /kai|kereta api indonesia|antar kota|antarkota/.test(s);return true;}
+function networkMatch(p,mode){const s=(p.operator+' '+p.network+' '+p.name+' '+p.line+' '+p.routeName+' '+p.routeRef+' '+p.ref+' '+p.railwayRef+' '+p.route).toLowerCase();if(mode==='all')return true;if(mode==='krl')return /commuter|kci|krl/.test(s);if(mode==='mrt')return /mrt/.test(s);if(mode==='lrt')return /lrt/.test(s);if(mode==='airport')return /railink|bandara|airport/.test(s);if(mode==='kai')return /kai|kereta api indonesia|antar kota|antarkota/.test(s);return true;}
 let allData=null;
 function applyNetworkFilter(){if(!allData)return;const mode=$('network').value;const trackFeatures=allData.tracks.features.filter(f=>networkMatch(f.properties,mode));const stationFeatures=allData.stations.features.filter(f=>networkMatch(f.properties,mode));map.getSource('rail-tracks')?.setData({type:'FeatureCollection',features:trackFeatures});map.getSource('rail-stations')?.setData({type:'FeatureCollection',features:stationFeatures});$('station-count').textContent=stationFeatures.length.toLocaleString('id-ID');$('track-count').textContent=trackFeatures.length.toLocaleString('id-ID');}
 function populateStationSuggestions(){const names=[...new Set((allData?.stations.features||[]).map(f=>f.properties.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));$('station-options').innerHTML=names.map(name=>'<option value="'+esc(name)+'"></option>').join('');}
