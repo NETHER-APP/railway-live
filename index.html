@@ -102,7 +102,7 @@ const map=new maplibregl.Map({container:'map',style:'https://basemaps.cartocdn.c
 const $=id=>document.getElementById(id);
 const setState=(message,error=false)=>{$('data-state').innerHTML='<i class="pulse"></i><span>'+message+'</span>';$('data-state').style.color=error?'#f0bd7a':''};
 const esc=s=>String(s||'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function tagsToProps(tags={}){return {name:tags.name||tags['name:id']||'',operator:tags.operator||'',network:tags.network||'',railway:tags.railway||'',ref:tags.ref||'',line:tags.line||'',route:tags.route||'',routeName:tags.routeName||tags.route_name||'',routeRef:tags.route_ref||'',railwayRef:tags['railway:ref']||'',description:tags.description||'',station:tags.station||'',public_transport:tags.public_transport||'',wikidata:tags.wikidata||''};}
+function tagsToProps(tags={}){return {name:tags.name||tags['name:id']||'',operator:tags.operator||'',network:tags.network||'',railway:tags.railway||'',ref:tags.ref||'',line:tags.line||'',route:tags.route||'',routeName:tags.routeName||tags.route_name||'',routeRef:tags.route_ref||'',railwayRef:tags['railway:ref']||'',description:tags.description||'',station:tags.station||'',public_transport:tags.public_transport||'',wikidata:tags.wikidata||'',uicRef:tags.uic_ref||'',localRef:tags.local_ref||'',platforms:tags.platforms||tags.platform||'',level:tags.level||'',wheelchair:tags.wheelchair||'',openingHours:tags.opening_hours||'',website:tags.website||tags['contact:website']||'',phone:tags.phone||tags['contact:phone']||'',city:tags['addr:city']||'',suburb:tags['addr:suburb']||'',street:tags['addr:street']||'',postcode:tags['addr:postcode']||'',usage:tags.usage||'',service:tags.service||''};}
 function mergeRouteMeta(base,extra){const out={...base};for(const k of ['operator','network','line','route','routeName','routeRef','ref'])if(!out[k]&&extra[k])out[k]=extra[k];return out;}
 function convertOSM(data){
  const tracks=[],stations=[],routeWays=new Map(),routeNodes=new Map();
@@ -164,7 +164,19 @@ $('panel-toggle').addEventListener('click',()=>togglePanel(panel.classList.conta
 $('reset').onclick=()=>{ $('area').value='all';map.fitBounds([[bounds.all[0],bounds.all[1]],[bounds.all[2],bounds.all[3]]],{padding:45,duration:900});};
 $('station-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchStation();}if(e.key==='Escape'){e.currentTarget.value='';}});$('station-search').addEventListener('change',searchStation);
 $('locate').onclick=()=>{if(!navigator.geolocation){setState('Browser tidak mendukung geolokasi.',true);return;}navigator.geolocation.getCurrentPosition(p=>map.flyTo({center:[p.coords.longitude,p.coords.latitude],zoom:12,duration:1100}),()=>setState('Izin lokasi ditolak atau lokasi tidak tersedia.',true),{enableHighAccuracy:false,timeout:10000});};
-function showFeature(f,kind){const p=f.properties||{},coords=f.geometry.type==='Point'?f.geometry.coordinates:null;const html='<strong>'+esc(p.name|| (kind==='station'?'Stasiun tanpa nama':'Segmen jalur rel'))+'</strong><div class="muted" style="margin-top:7px">Objek '+(kind==='station'?'stasiun':'jalur rel')+' · OpenStreetMap</div>'+[['Operator',p.operator],['Jaringan',p.network],['Jenis rel',p.railway],['Kode / referensi',p.ref]].filter(x=>x[1]).map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+esc(x[1])+'</strong></div>').join('')+(coords?'<div class="stat"><span>Koordinat</span><strong>'+coords[1].toFixed(5)+', '+coords[0].toFixed(5)+'</strong></div>':'')+'<div class="muted" style="margin-top:8px">Detail layanan dan jadwal belum terhubung.</div>';$('selection').innerHTML=html;}
+function showFeature(f,kind){
+ const p=f.properties||{},coords=f.geometry.type==='Point'?f.geometry.coordinates:null;
+ const rows=kind==='station'?[
+  ['Nama resmi',p.name],['Operator',p.operator],['Jaringan / layanan',p.network],['Kode stasiun',p.ref||p.localRef],['Kode UIC',p.uicRef],['Jalur / rute',p.line||p.routeName||p.routeRef],['Jenis stasiun',p.station],['Tipe objek OSM',p.railway||p.public_transport],['Peron / platform',p.platforms],['Level',p.level],['Akses kursi roda',p.wheelchair],['Jam operasional',p.openingHours],['Alamat', [p.street,p.suburb,p.city,p.postcode].filter(Boolean).join(', ')],['Telepon',p.phone],['Situs web',p.website],['Keterangan',p.description],['Referensi Wikidata',p.wikidata]
+ ]:[
+  ['Nama jalur',p.name],['Operator',p.operator],['Jaringan',p.network],['Jenis rel',p.railway],['Rute',p.routeName||p.line],['Kode / referensi',p.ref||p.railwayRef],['Penggunaan',p.usage],['Layanan',p.service]
+ ];
+ const content=rows.filter(x=>x[1]).map(x=>'<div class="stat"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('');
+ const missing=rows.filter(x=>!x[1]).length;
+ const osmId=f.id?String(f.id).replace(/^[a-z]/,''):'';
+ const type=f.id?String(f.id).charAt(0)==='n'?'Node':String(f.id).charAt(0)==='w'?'Way':'Objek':'—';
+ $('selection').innerHTML='<strong>'+esc(p.name||(kind==='station'?'Stasiun tanpa nama':'Segmen jalur rel'))+'</strong><div class="muted" style="margin:5px 0 9px">'+(kind==='station'?'Informasi stasiun':'Informasi jalur')+' · OpenStreetMap</div>'+content+(coords?'<div class="stat"><span>Koordinat</span><strong>'+coords[1].toFixed(5)+', '+coords[0].toFixed(5)+'</strong></div>':'')+(osmId?'<div class="stat"><span>ID OpenStreetMap</span><strong>'+type+' '+esc(osmId)+'</strong></div>':'')+'<div class="muted" style="margin-top:9px">'+(missing?'Sebagian informasi belum dicatat di OpenStreetMap ('+missing+' kolom kosong).':'Data atribut tersedia dari OpenStreetMap.')+' · Jadwal dan status operasional belum terhubung.</div>';
+}
 </script>
 </body>
 </html>
