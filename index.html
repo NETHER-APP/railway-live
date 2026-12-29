@@ -112,26 +112,28 @@ const setState=(message,error=false)=>{$('data-state').innerHTML='<i class="puls
 const esc=s=>String(s||'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function tagsToProps(tags={}){return {name:tags.name||tags['name:id']||'',operator:tags.operator||'',network:tags.network||'',railway:tags.railway||'',ref:tags.ref||'',line:tags.line||'',route:tags.route||'',routeName:tags.routeName||tags.route_name||'',routeRef:tags.route_ref||'',railwayRef:tags['railway:ref']||'',description:tags.description||'',station:tags.station||'',public_transport:tags.public_transport||'',wikidata:tags.wikidata||'',uicRef:tags.uic_ref||'',localRef:tags.local_ref||'',platforms:tags.platforms||tags.platform||'',level:tags.level||'',wheelchair:tags.wheelchair||'',openingHours:tags.opening_hours||'',website:tags.website||tags['contact:website']||'',phone:tags.phone||tags['contact:phone']||'',city:tags['addr:city']||'',suburb:tags['addr:suburb']||'',street:tags['addr:street']||'',postcode:tags['addr:postcode']||'',usage:tags.usage||'',service:tags.service||''};}
 function mergeRouteMeta(base,extra){const out={...base};for(const k of ['operator','network','line','route','routeName','routeRef','ref'])if(!out[k]&&extra[k])out[k]=extra[k];return out;}
+function mergeRelationMeta(base={},extra={}){const out=mergeRouteMeta(base,extra);out.routeIds=[...new Set([...(base.routeIds||[]),...(extra.routeIds||[])])];out.routeNames=[...new Set([...(base.routeNames||[]),...(extra.routeNames||[])])];return out;}
 function convertOSM(data){
  const elements=data.elements||[],byKey=new Map(elements.map(el=>[el.type+'/'+el.id,el]));
  const tracks=[],stations=[],routes=[],routeWays=new Map(),routeNodes=new Map();
  for(const rel of elements){
   if(rel.type!=='relation'||rel.tags?.type!=='route'||!['train','subway','light_rail','tram'].includes(rel.tags?.route))continue;
   const props=tagsToProps({...rel.tags,routeName:rel.tags?.name||''});
-  const route={id:String(rel.id),name:props.routeName||props.name||'Rute tanpa nama',operator:props.operator,network:props.network,ref:props.ref,route:props.route,stops:[]};
+  const route={id:String(rel.id),name:props.routeName||props.name||'Rute tanpa nama',operator:props.operator,network:props.network,ref:props.ref,route:props.route,stops:[]};let hasWay=false;
   for(const m of rel.members||[]){
    const role=String(m.role||'').toLowerCase(),member=byKey.get(m.type+'/'+m.ref);
    if(m.type==='way'){
+    hasWay=true;
     const old=routeWays.get(m.ref)||{routeIds:[],routeNames:[]};
     if(!old.routeIds.includes(String(rel.id)))old.routeIds.push(String(rel.id));
     if(!old.routeNames.includes(route.name))old.routeNames.push(route.name);
-    routeWays.set(m.ref,mergeRouteMeta(old,props));
+    routeWays.set(m.ref,mergeRelationMeta(old,{...props,routeIds:[String(rel.id)],routeNames:[route.name]}));
    }
    if((m.type==='node'||m.type==='way')&&/stop|platform|station/.test(role)){
-    const old=routeNodes.get(m.ref)||{routeIds:[],routeNames:[]};
+    const memberKey=m.type+'/'+m.ref,old=routeNodes.get(memberKey)||{routeIds:[],routeNames:[]};
     if(!old.routeIds.includes(String(rel.id)))old.routeIds.push(String(rel.id));
     if(!old.routeNames.includes(route.name))old.routeNames.push(route.name);
-    routeNodes.set(m.ref,mergeRouteMeta(old,props));
+    routeNodes.set(memberKey,mergeRelationMeta(old,{...props,routeIds:[String(rel.id)],routeNames:[route.name]}));
     if(member){
      const t=member.tags||{};
      let coordinates=null;
@@ -145,11 +147,11 @@ function convertOSM(data){
     }
    }
   }
-  if(route.stops.length||routeWays.size)routes.push(route);
+  if(route.stops.length||hasWay)routes.push(route);
  }
  for(const el of elements){
   if(el.type==='relation')continue;
-  const relationMeta=el.type==='way'?routeWays.get(el.id):routeNodes.get(el.id);
+  const relationMeta=el.type==='way'?mergeRelationMeta(routeWays.get(el.id)||{},routeNodes.get(el.type+'/'+el.id)||{}):routeNodes.get(el.type+'/'+el.id);
   const p=mergeRouteMeta(tagsToProps(el.tags),relationMeta||{});
   if(relationMeta){p.routeIds=(relationMeta.routeIds||[]).join(',');p.routeNames=(relationMeta.routeNames||[]).join(' · ');}
   if(el.type==='way'&&el.geometry&&el.geometry.length>1&&['rail','light_rail','subway','narrow_gauge','tram'].includes(el.tags?.railway)){
@@ -166,7 +168,7 @@ function convertOSM(data){
 const bbox=[-6.92,106.38,-5.85,107.38];
 const query='[out:json][timeout:55];(way["railway"~"^(rail|light_rail|subway|narrow_gauge|tram)$"]('+bbox.join(',')+');node["railway"~"^(station|halt|tram_stop|stop)$"]('+bbox.join(',')+');way["railway"~"^(station|halt)$"]('+bbox.join(',')+');node["public_transport"="station"]('+bbox.join(',')+'););out body geom;relation["type"="route"]["route"~"^(train|subway|light_rail|tram)$"]('+bbox.join(',')+');out body;>;out body geom;';
 async function getNetworkData(){
- const key='railway-live-osm-jabodetabek-v3';
+ const key='railway-live-osm-jabodetabek-v4';
  try{const saved=localStorage.getItem(key);if(saved){const obj=JSON.parse(saved);if(Date.now()-obj.time<86400000)return obj.data;}}catch(e){}
  const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
  let lastError;
