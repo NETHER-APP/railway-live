@@ -55,7 +55,7 @@ function convertOSM(data){
   }
   const isStation=['station','halt','tram_stop','stop'].includes(el.tags?.railway)||el.tags?.public_transport==='station';
   if(isStation){
-   let c=el.type==='node'?[el.lon,el.lat]:el.center?[el.center.lon,el.center.lat]:null;
+   let c=el.type==='node'?[el.lon,el.lat]:el.center?[el.center.lon,el.center.lat]:el.geometry?.length?[el.geometry.reduce((s,n)=>s+n.lon,0)/el.geometry.length,el.geometry.reduce((s,n)=>s+n.lat,0)/el.geometry.length]:null;
    if(c&&c.every(Number.isFinite))stations.push({type:'Feature',id:el.type[0]+el.id,properties:p,geometry:{type:'Point',coordinates:c}});
   }
  }
