@@ -81,6 +81,10 @@ function addLayers(data){
  map.addLayer({id:'station-halo',type:'circle',source:'rail-stations',paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,3,12,5,16,7],'circle-color':'#75e0cd','circle-opacity':.2}});
  map.addLayer({id:'station-points',type:'circle',source:'rail-stations',paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,1.8,11,3.2,15,5],'circle-color':'#10202b','circle-stroke-color':'#8debd9','circle-stroke-width':1.6}});
  map.addLayer({id:'station-labels',type:'symbol',source:'rail-stations',minzoom:11.2,layout:{'text-field':['coalesce',['get','name'],'Stasiun'], 'text-font':['Open Sans Regular'], 'text-size':['interpolate',['linear'],['zoom'],11,10,15,12], 'text-offset':[0,1.1], 'text-anchor':'top','text-allow-overlap':false},paint:{'text-color':'#e6f4f3','text-halo-color':'#09131d','text-halo-width':1.5}});
+ map.on('click','station-points',e=>{const f=e.features?.[0];if(!f)return;showFeature(f,'station');new maplibregl.Popup({closeButton:true,offset:10}).setLngLat(e.lngLat).setHTML('<strong>'+esc(f.properties.name||'Stasiun')+'</strong><div style="font-size:11px;color:#9aabc0">Stasiun · OpenStreetMap</div>').addTo(map);});
+ map.on('click','rail-lines',e=>{const f=e.features?.[0];if(f)showFeature(f,'track');});
+ map.on('mouseenter','station-points',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','station-points',()=>map.getCanvas().style.cursor='');
+ map.on('mouseenter','rail-lines',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','rail-lines',()=>map.getCanvas().style.cursor='');
  $('station-count').textContent=data.stations.features.length.toLocaleString('id-ID');$('track-count').textContent=data.tracks.features.length.toLocaleString('id-ID');
 }
 function networkMatch(p,mode){const s=(p.operator+' '+p.network+' '+p.name+' '+p.line).toLowerCase();if(mode==='all')return true;if(mode==='krl')return /commuter|kci|krl/.test(s);if(mode==='mrt')return /mrt/.test(s);if(mode==='lrt')return /lrt/.test(s);if(mode==='airport')return /railink|bandara|airport/.test(s);if(mode==='kai')return /kai|kereta api indonesia|antar kota|antarkota/.test(s);return true;}
@@ -92,10 +96,6 @@ $('network').addEventListener('change',applyNetworkFilter);
 $('reset').onclick=()=>{ $('area').value='all';map.fitBounds([[bounds.all[0],bounds.all[1]],[bounds.all[2],bounds.all[3]]],{padding:45,duration:900});};
 $('locate').onclick=()=>{if(!navigator.geolocation){setState('Browser tidak mendukung geolokasi.',true);return;}navigator.geolocation.getCurrentPosition(p=>map.flyTo({center:[p.coords.longitude,p.coords.latitude],zoom:12,duration:1100}),()=>setState('Izin lokasi ditolak atau lokasi tidak tersedia.',true),{enableHighAccuracy:false,timeout:10000});};
 function showFeature(f,kind){const p=f.properties||{},coords=f.geometry.type==='Point'?f.geometry.coordinates:null;const html='<strong>'+esc(p.name|| (kind==='station'?'Stasiun tanpa nama':'Segmen jalur rel'))+'</strong><div class="muted" style="margin-top:7px">Objek '+(kind==='station'?'stasiun':'jalur rel')+' · OpenStreetMap</div>'+[['Operator',p.operator],['Jaringan',p.network],['Jenis rel',p.railway],['Kode / referensi',p.ref]].filter(x=>x[1]).map(x=>'<div class="stat"><span>'+x[0]+'</span><strong>'+esc(x[1])+'</strong></div>').join('')+(coords?'<div class="stat"><span>Koordinat</span><strong>'+coords[1].toFixed(5)+', '+coords[0].toFixed(5)+'</strong></div>':'')+'<div class="muted" style="margin-top:8px">Detail layanan dan jadwal belum terhubung.</div>';$('selection').innerHTML=html;}
-map.on('click','station-points',e=>{const f=e.features?.[0];if(!f)return;showFeature(f,'station');new maplibregl.Popup({closeButton:true,offset:10}).setLngLat(e.lngLat).setHTML('<strong>'+esc(f.properties.name||'Stasiun')+'</strong><div style="font-size:11px;color:#9aabc0">Stasiun · OpenStreetMap</div>').addTo(map);});
-map.on('click','rail-lines',e=>{const f=e.features?.[0];if(f)showFeature(f,'track');});
-map.on('mouseenter','station-points',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','station-points',()=>map.getCanvas().style.cursor='');
-map.on('mouseenter','rail-lines',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','rail-lines',()=>map.getCanvas().style.cursor='');
 </script>
 </body>
 </html>
