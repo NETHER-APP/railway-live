@@ -52,6 +52,14 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .loading{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px;margin-top:10px}
 .pulse{width:6px;height:6px;border-radius:50%;background:#d9ad62;flex:none}
 .notice{padding:9px 10px;background:#171d22;border-left:2px solid #c19b5b;color:#c7c0ad;font-size:10px;line-height:1.5}
+.route-block{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
+.route-card{border:1px solid #2a3947;border-radius:6px;margin:8px 0 10px;overflow:hidden;background:#0d151e}
+.route-heading{padding:9px 10px;border-bottom:1px solid #253341;display:grid;gap:3px}
+.route-heading strong{font-size:11px}.route-heading span,.route-foot{font-size:10px;color:var(--muted)}
+.route-stops{max-height:260px;overflow:auto}
+.route-stop{width:100%;display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:7px;text-align:left;border:0!important;border-bottom:1px solid #202d39!important;border-radius:0!important;padding:7px 9px!important;font-size:11px!important}
+.route-stop:last-child{border-bottom:0!important}.route-stop-index{width:18px;height:18px;border:1px solid #426c67;border-radius:50%;display:grid;place-items:center;color:#9be2d2;font-size:9px}
+.route-stop small{font-size:9px;color:var(--muted)}.route-foot{padding:7px 9px;border-top:1px solid #253341}
 .status{position:absolute;z-index:4;bottom:12px;left:12px;padding:7px 10px;font-size:10px;color:var(--muted);max-width:calc(100% - 24px)}
 .maplibregl-ctrl-group{background:#111a24!important;border:1px solid var(--line)!important}
 .maplibregl-ctrl-group button{filter:invert(.85)}
@@ -105,30 +113,60 @@ const esc=s=>String(s||'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 function tagsToProps(tags={}){return {name:tags.name||tags['name:id']||'',operator:tags.operator||'',network:tags.network||'',railway:tags.railway||'',ref:tags.ref||'',line:tags.line||'',route:tags.route||'',routeName:tags.routeName||tags.route_name||'',routeRef:tags.route_ref||'',railwayRef:tags['railway:ref']||'',description:tags.description||'',station:tags.station||'',public_transport:tags.public_transport||'',wikidata:tags.wikidata||'',uicRef:tags.uic_ref||'',localRef:tags.local_ref||'',platforms:tags.platforms||tags.platform||'',level:tags.level||'',wheelchair:tags.wheelchair||'',openingHours:tags.opening_hours||'',website:tags.website||tags['contact:website']||'',phone:tags.phone||tags['contact:phone']||'',city:tags['addr:city']||'',suburb:tags['addr:suburb']||'',street:tags['addr:street']||'',postcode:tags['addr:postcode']||'',usage:tags.usage||'',service:tags.service||''};}
 function mergeRouteMeta(base,extra){const out={...base};for(const k of ['operator','network','line','route','routeName','routeRef','ref'])if(!out[k]&&extra[k])out[k]=extra[k];return out;}
 function convertOSM(data){
- const tracks=[],stations=[],routeWays=new Map(),routeNodes=new Map();
- for(const rel of data.elements||[]){
-  if(rel.type!=='relation'||!rel.members)continue;
-  const rp=tagsToProps({...rel.tags,routeName:rel.tags?.name||''});
-  for(const m of rel.members){if(m.type==='way')routeWays.set(m.ref,mergeRouteMeta(routeWays.get(m.ref)||{},rp));if(m.type==='node'&&/stop|platform|station/.test(m.role||''))routeNodes.set(m.ref,mergeRouteMeta(routeNodes.get(m.ref)||{},rp));}
+ const elements=data.elements||[],byKey=new Map(elements.map(el=>[el.type+'/'+el.id,el]));
+ const tracks=[],stations=[],routes=[],routeWays=new Map(),routeNodes=new Map();
+ for(const rel of elements){
+  if(rel.type!=='relation'||rel.tags?.type!=='route'||!['train','subway','light_rail','tram'].includes(rel.tags?.route))continue;
+  const props=tagsToProps({...rel.tags,routeName:rel.tags?.name||''});
+  const route={id:String(rel.id),name:props.routeName||props.name||'Rute tanpa nama',operator:props.operator,network:props.network,ref:props.ref,route:props.route,stops:[]};
+  for(const m of rel.members||[]){
+   const role=String(m.role||'').toLowerCase(),member=byKey.get(m.type+'/'+m.ref);
+   if(m.type==='way'){
+    const old=routeWays.get(m.ref)||{routeIds:[],routeNames:[]};
+    if(!old.routeIds.includes(String(rel.id)))old.routeIds.push(String(rel.id));
+    if(!old.routeNames.includes(route.name))old.routeNames.push(route.name);
+    routeWays.set(m.ref,mergeRouteMeta(old,props));
+   }
+   if((m.type==='node'||m.type==='way')&&/stop|platform|station/.test(role)){
+    const old=routeNodes.get(m.ref)||{routeIds:[],routeNames:[]};
+    if(!old.routeIds.includes(String(rel.id)))old.routeIds.push(String(rel.id));
+    if(!old.routeNames.includes(route.name))old.routeNames.push(route.name);
+    routeNodes.set(m.ref,mergeRouteMeta(old,props));
+    if(member){
+     const t=member.tags||{};
+     let coordinates=null;
+     if(member.type==='node'&&Number.isFinite(member.lon)&&Number.isFinite(member.lat))coordinates=[member.lon,member.lat];
+     else if(member.center)coordinates=[member.center.lon,member.center.lat];
+     else if(member.geometry?.length)coordinates=[member.geometry.reduce((s,n)=>s+n.lon,0)/member.geometry.length,member.geometry.reduce((s,n)=>s+n.lat,0)/member.geometry.length];
+     const name=t.name||t['name:id']||'';
+     if(coordinates&&coordinates.every(Number.isFinite)&&name){
+      route.stops.push({id:String(m.ref),osmType:m.type,name,role,coordinates,station:['station','halt','tram_stop','stop'].includes(t.railway)||t.public_transport==='station'});
+     }
+    }
+   }
+  }
+  if(route.stops.length||routeWays.size)routes.push(route);
  }
- for(const el of data.elements||[]){
+ for(const el of elements){
   if(el.type==='relation')continue;
-  const p=mergeRouteMeta(tagsToProps(el.tags),el.type==='way'?routeWays.get(el.id)||{}:routeNodes.get(el.id)||{});
+  const relationMeta=el.type==='way'?routeWays.get(el.id):routeNodes.get(el.id);
+  const p=mergeRouteMeta(tagsToProps(el.tags),relationMeta||{});
+  if(relationMeta){p.routeIds=(relationMeta.routeIds||[]).join(',');p.routeNames=(relationMeta.routeNames||[]).join(' · ');}
   if(el.type==='way'&&el.geometry&&el.geometry.length>1&&['rail','light_rail','subway','narrow_gauge','tram'].includes(el.tags?.railway)){
    tracks.push({type:'Feature',id:'w'+el.id,properties:p,geometry:{type:'LineString',coordinates:el.geometry.map(n=>[n.lon,n.lat])}});
   }
   const isStation=['station','halt','tram_stop','stop'].includes(el.tags?.railway)||el.tags?.public_transport==='station';
   if(isStation){
-   let c=el.type==='node'?[el.lon,el.lat]:el.center?[el.center.lon,el.center.lat]:el.geometry?.length?[el.geometry.reduce((s,n)=>s+n.lon,0)/el.geometry.length,el.geometry.reduce((s,n)=>s+n.lat,0)/el.geometry.length]:null;
-   if(c&&c.every(Number.isFinite))stations.push({type:'Feature',id:el.type[0]+el.id,properties:p,geometry:{type:'Point',coordinates:c}});
+   let coordinates=el.type==='node'?[el.lon,el.lat]:el.center?[el.center.lon,el.center.lat]:el.geometry?.length?[el.geometry.reduce((s,n)=>s+n.lon,0)/el.geometry.length,el.geometry.reduce((s,n)=>s+n.lat,0)/el.geometry.length]:null;
+   if(coordinates&&coordinates.every(Number.isFinite))stations.push({type:'Feature',id:el.type[0]+el.id,properties:p,geometry:{type:'Point',coordinates}});
   }
  }
- return {tracks:{type:'FeatureCollection',features:tracks},stations:{type:'FeatureCollection',features:stations}};
+ return {tracks:{type:'FeatureCollection',features:tracks},stations:{type:'FeatureCollection',features:stations},routes};
 }
 const bbox=[-6.92,106.38,-5.85,107.38];
-const query='[out:json][timeout:55];(way["railway"~"^(rail|light_rail|subway|narrow_gauge|tram)$"]('+bbox.join(',')+');node["railway"~"^(station|halt|tram_stop|stop)$"]('+bbox.join(',')+');way["railway"~"^(station|halt)$"]('+bbox.join(',')+');node["public_transport"="station"]('+bbox.join(',')+');relation["type"="route"]["route"~"^(train|subway|light_rail|tram)$"]('+bbox.join(',')+'););out body geom;';
+const query='[out:json][timeout:55];(way["railway"~"^(rail|light_rail|subway|narrow_gauge|tram)$"]('+bbox.join(',')+');node["railway"~"^(station|halt|tram_stop|stop)$"]('+bbox.join(',')+');way["railway"~"^(station|halt)$"]('+bbox.join(',')+');node["public_transport"="station"]('+bbox.join(',')+'););out body geom;relation["type"="route"]["route"~"^(train|subway|light_rail|tram)$"]('+bbox.join(',')+');out body;>;out body geom;';
 async function getNetworkData(){
- const key='railway-live-osm-jabodetabek-v2';
+ const key='railway-live-osm-jabodetabek-v3';
  try{const saved=localStorage.getItem(key);if(saved){const obj=JSON.parse(saved);if(Date.now()-obj.time<86400000)return obj.data;}}catch(e){}
  const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
  let lastError;
@@ -167,16 +205,19 @@ $('locate').onclick=()=>{if(!navigator.geolocation){setState('Browser tidak mend
 function showFeature(f,kind){
  const p=f.properties||{},coords=f.geometry.type==='Point'?f.geometry.coordinates:null;
  const rows=kind==='station'?[
-  ['Nama resmi',p.name],['Operator',p.operator],['Jaringan / layanan',p.network],['Kode stasiun',p.ref||p.localRef],['Kode UIC',p.uicRef],['Jalur / rute',p.line||p.routeName||p.routeRef],['Jenis stasiun',p.station],['Tipe objek OSM',p.railway||p.public_transport],['Peron / platform',p.platforms],['Level',p.level],['Akses kursi roda',p.wheelchair],['Jam operasional',p.openingHours],['Alamat', [p.street,p.suburb,p.city,p.postcode].filter(Boolean).join(', ')],['Telepon',p.phone],['Situs web',p.website],['Keterangan',p.description],['Referensi Wikidata',p.wikidata]
+  ['Nama resmi',p.name],['Operator',p.operator],['Jaringan / layanan',p.network],['Kode stasiun',p.ref||p.localRef],['Kode UIC',p.uicRef],['Jalur / rute',p.line||p.routeName||p.routeRef||p.routeNames],['Jenis stasiun',p.station],['Tipe objek OSM',p.railway||p.public_transport],['Peron / platform',p.platforms],['Level',p.level],['Akses kursi roda',p.wheelchair],['Jam operasional',p.openingHours],['Alamat',[p.street,p.suburb,p.city,p.postcode].filter(Boolean).join(', ')],['Telepon',p.phone],['Situs web',p.website],['Keterangan',p.description],['Referensi Wikidata',p.wikidata]
  ]:[
-  ['Nama jalur',p.name],['Operator',p.operator],['Jaringan',p.network],['Jenis rel',p.railway],['Rute',p.routeName||p.line],['Kode / referensi',p.ref||p.railwayRef],['Penggunaan',p.usage],['Layanan',p.service]
+  ['Nama jalur',p.name],['Operator',p.operator],['Jaringan',p.network],['Jenis rel',p.railway],['Rute',p.routeName||p.line||p.routeNames],['Kode / referensi',p.ref||p.railwayRef],['Penggunaan',p.usage],['Layanan',p.service]
  ];
  const content=rows.filter(x=>x[1]).map(x=>'<div class="stat"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('');
- const missing=rows.filter(x=>!x[1]).length;
- const osmId=f.id?String(f.id).replace(/^[a-z]/,''):'';
+ const missing=rows.filter(x=>!x[1]).length,osmId=f.id?String(f.id).replace(/^[a-z]/,''):'';
  const type=f.id?String(f.id).charAt(0)==='n'?'Node':String(f.id).charAt(0)==='w'?'Way':'Objek':'—';
- $('selection').innerHTML='<strong>'+esc(p.name||(kind==='station'?'Stasiun tanpa nama':'Segmen jalur rel'))+'</strong><div class="muted" style="margin:5px 0 9px">'+(kind==='station'?'Informasi stasiun':'Informasi jalur')+' · OpenStreetMap</div>'+content+(coords?'<div class="stat"><span>Koordinat</span><strong>'+coords[1].toFixed(5)+', '+coords[0].toFixed(5)+'</strong></div>':'')+(osmId?'<div class="stat"><span>ID OpenStreetMap</span><strong>'+type+' '+esc(osmId)+'</strong></div>':'')+'<div class="muted" style="margin-top:9px">'+(missing?'Sebagian informasi belum dicatat di OpenStreetMap ('+missing+' kolom kosong).':'Data atribut tersedia dari OpenStreetMap.')+' · Jadwal dan status operasional belum terhubung.</div>';
+ const ids=String(p.routeIds||'').split(',').filter(Boolean);
+ const matchingRoutes=(allData?.routes||[]).filter(r=>ids.includes(r.id)||(kind==='station'&&r.stops.some(s=>s.id===osmId)));
+ const routeHtml=matchingRoutes.length?'<div class="route-block"><div class="section-label">Rute terkait · '+matchingRoutes.length+'</div>'+matchingRoutes.map(r=>'<div class="route-card"><div class="route-heading"><strong>'+esc(r.name)+'</strong><span>'+esc([r.operator,r.ref].filter(Boolean).join(' · ')||'Relasi OpenStreetMap')+'</span></div><div class="route-stops">'+(r.stops.length?r.stops.map((s,i)=>'<button class="route-stop" type="button" data-route-lon="'+s.coordinates[0]+'" data-route-lat="'+s.coordinates[1]+'"><span class="route-stop-index">'+(i+1)+'</span><span>'+esc(s.name)+'</span><small>'+(s.station?'Stasiun':s.role==='platform'?'Peron':'Titik berhenti')+'</small></button>').join(''):'<div class="muted">Relasi ini belum memiliki titik berhenti bernama yang bisa ditampilkan.</div>')+'</div><div class="muted route-foot">'+r.stops.length+' titik bernama · urutan mengikuti anggota relasi OSM</div></div>').join('')+'</div>':'';
+ $('selection').innerHTML='<strong>'+esc(p.name||(kind==='station'?'Stasiun tanpa nama':'Segmen jalur rel'))+'</strong><div class="muted" style="margin:5px 0 9px">'+(kind==='station'?'Informasi stasiun':'Informasi jalur')+' · OpenStreetMap</div>'+content+(coords?'<div class="stat"><span>Koordinat</span><strong>'+coords[1].toFixed(5)+', '+coords[0].toFixed(5)+'</strong></div>':'')+(osmId?'<div class="stat"><span>ID OpenStreetMap</span><strong>'+type+' '+esc(osmId)+'</strong></div>':'')+routeHtml+'<div class="muted" style="margin-top:9px">'+(missing?'Sebagian informasi belum dicatat di OpenStreetMap ('+missing+' kolom kosong).':'Data atribut tersedia dari OpenStreetMap.')+' · Jadwal dan status operasional belum terhubung.</div>';
 }
+$('selection').addEventListener('click',e=>{const button=e.target.closest('[data-route-lon][data-route-lat]');if(!button)return;const lon=Number(button.dataset.routeLon),lat=Number(button.dataset.routeLat);if(Number.isFinite(lon)&&Number.isFinite(lat))map.flyTo({center:[lon,lat],zoom:14,duration:850});});
 </script>
 </body>
 </html>
