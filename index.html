@@ -102,7 +102,7 @@ const map=new maplibregl.Map({container:'map',style:'https://basemaps.cartocdn.c
 const $=id=>document.getElementById(id);
 const setState=(message,error=false)=>{$('data-state').innerHTML='<i class="pulse"></i><span>'+message+'</span>';$('data-state').style.color=error?'#f0bd7a':''};
 const esc=s=>String(s||'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function tagsToProps(tags={}){return {name:tags.name||tags['name:id']||'',operator:tags.operator||'',network:tags.network||'',railway:tags.railway||'',ref:tags.ref||'',line:tags.line||'',route:tags.route||'',routeName:tags.route_name||'',routeRef:tags.route_ref||'',railwayRef:tags['railway:ref']||'',description:tags.description||'',station:tags.station||'',public_transport:tags.public_transport||'',wikidata:tags.wikidata||''};}
+function tagsToProps(tags={}){return {name:tags.name||tags['name:id']||'',operator:tags.operator||'',network:tags.network||'',railway:tags.railway||'',ref:tags.ref||'',line:tags.line||'',route:tags.route||'',routeName:tags.routeName||tags.route_name||'',routeRef:tags.route_ref||'',railwayRef:tags['railway:ref']||'',description:tags.description||'',station:tags.station||'',public_transport:tags.public_transport||'',wikidata:tags.wikidata||''};}
 function mergeRouteMeta(base,extra){const out={...base};for(const k of ['operator','network','line','route','routeName','routeRef','ref'])if(!out[k]&&extra[k])out[k]=extra[k];return out;}
 function convertOSM(data){
  const tracks=[],stations=[],routeWays=new Map(),routeNodes=new Map();
