@@ -23,42 +23,48 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .toolbar button,.panel button{border:1px solid transparent;border-radius:6px;padding:8px 10px;background:transparent;font-size:12px}
 .toolbar button:hover,.panel button:hover{background:var(--surface-2);border-color:var(--line)}
 .toolbar button:focus-visible,.panel button:focus-visible,.field select:focus-visible,.search-wrap input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.panel{position:absolute;z-index:4;left:12px;top:72px;width:304px;max-height:calc(100% - 92px);overflow:auto;padding:0;transition:transform .2s ease,opacity .18s ease,visibility .18s ease;scrollbar-width:thin;scrollbar-color:#435364 transparent}
+.panel{position:absolute;z-index:4;left:14px;top:76px;width:354px;max-height:calc(100% - 94px);overflow:auto;padding:0;transition:transform .22s ease,opacity .18s ease,visibility .18s ease;scrollbar-width:thin;scrollbar-color:#435364 transparent;background:rgba(12,19,28,.97);border:1px solid #30404f;border-radius:12px;box-shadow:0 14px 42px #0008;backdrop-filter:blur(14px)}
 .panel.collapsed{transform:translateX(calc(-100% - 20px));opacity:0;visibility:hidden;pointer-events:none}
-.panel-head{display:flex;align-items:center;justify-content:space-between;padding:14px 15px 11px;border-bottom:1px solid var(--line)}
+.panel-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:16px 17px 14px;border-bottom:1px solid #2a3947;background:rgba(14,22,32,.98)}
+.panel-kicker{display:block;color:#83cdbd;font-size:9px;font-weight:750;letter-spacing:.16em;margin-bottom:4px}
+.panel-head h2{font-size:16px;letter-spacing:-.02em}
+.panel-heading-copy p{margin:3px 0 0;color:var(--muted);font-size:10px}
+.panel-close{width:30px;height:30px;display:grid;place-items:center;border-radius:8px!important;background:#182531!important;border:1px solid #2b3b49!important;font-size:18px!important;color:#b7c5d0;padding:0!important}
 .panel-head h2{margin:0;font-size:14px;font-weight:650;letter-spacing:.01em}
 .panel-close{font-size:18px!important;color:var(--muted);padding:3px 8px!important}
-.panel-body{padding:13px 15px 15px}
+.panel-body{padding:15px 17px 17px}
 .section-label{font-size:10px;font-weight:700;letter-spacing:.1em;color:#9aaaba;text-transform:uppercase;margin:0 0 8px}
-.field{display:grid;gap:5px;margin:0 0 12px}.field label{font-size:11px;color:var(--muted)}
-.field select,.search-wrap input{width:100%;height:37px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:#0d151e;color:var(--text);font-size:12px;outline:none}
-.search-wrap{position:relative}.search-wrap input{padding-left:32px}.search-wrap span{position:absolute;left:10px;top:7px;color:var(--muted);font-size:15px}
-.divider{height:1px;background:var(--line);margin:12px 0}
-.filter-note{font-size:10px;color:var(--muted);line-height:1.45;margin:-3px 0 12px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 13px;font-size:10px;color:var(--muted)}
+.field{display:grid;gap:6px;margin:0 0 13px}.field label{font-size:10px;font-weight:650;letter-spacing:.035em;color:#b3c0ca}
+.field select,.search-wrap input{width:100%;height:40px;padding:0 11px;border-radius:8px;border:1px solid #30404f;background:#101a25;color:var(--text);font-size:12px;outline:none}
+.search-wrap{position:relative}.search-wrap input{padding-left:35px}.search-wrap span{position:absolute;left:11px;top:8px;color:#8fa6b5;font-size:17px}
+.divider{height:1px;background:#263543;margin:15px 0}
+.filter-note{font-size:10px;color:#8495a5;line-height:1.5;margin:-3px 0 12px;padding:8px 9px;background:#111c27;border:1px solid #263543;border-radius:7px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 3px;font-size:10px;color:#a8b7c3}
 .legend i{display:inline-block;width:17px;height:3px;background:#69c9b5;vertical-align:middle;margin-right:5px}
 .legend .station-dot{width:7px;height:7px;border:1.5px solid #9be2d2;background:#15242c;border-radius:50%;height:7px}
 .panel-section{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .section-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
-.section-title-row h3{font-size:12px;font-weight:650;margin:0}
+.section-title-row h3{font-size:12px;font-weight:700;margin:0;letter-spacing:.01em}
 .muted{color:var(--muted);font-size:11px}
-.selection-empty{padding:10px;background:#0d151e;border:1px solid #202d39;border-radius:6px;line-height:1.5}
+.selection-empty{padding:13px;background:#101b26;border:1px dashed #344656;border-radius:9px;line-height:1.55}
 .stat{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #202d39;font-size:11px}
 .stat:last-child{border-bottom:0}.stat span{color:var(--muted)}.stat strong{font-weight:550;text-align:right;overflow-wrap:anywhere}
-.counts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.count-card{padding:9px 10px;background:#0d151e;border:1px solid #253341;border-radius:6px}
-.count-card strong{display:block;font-size:18px;font-weight:650;font-variant-numeric:tabular-nums}
+.counts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.count-card{padding:11px 12px;background:#111d28;border:1px solid #2a3a48;border-radius:9px}
+.count-card strong{display:block;font-size:22px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
+.count-label{display:block;color:#8da0af;font-size:9px;font-weight:750;letter-spacing:.1em}
+.count-card small{display:block;color:#7f909e;font-size:9px;margin-top:3px}
 .count-card span{display:block;color:var(--muted);font-size:10px;margin-top:2px}
 .loading{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px;margin-top:10px}
 .pulse{width:6px;height:6px;border-radius:50%;background:#d9ad62;flex:none}
-.notice{padding:9px 10px;background:#171d22;border-left:2px solid #c19b5b;color:#c7c0ad;font-size:10px;line-height:1.5}
+.notice{padding:11px 12px;background:#191d20;border:1px solid #4b4030;border-left:3px solid #c19b5b;border-radius:7px;color:#c7c0ad;font-size:10px;line-height:1.55}
 .route-block{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
-.route-card{border:1px solid #2a3947;border-radius:6px;margin:8px 0 10px;overflow:hidden;background:#0d151e}
-.route-heading{padding:9px 10px;border-bottom:1px solid #253341;display:grid;gap:3px}
+.route-card{border:1px solid #304252;border-radius:9px;margin:9px 0 11px;overflow:hidden;background:#101b26}
+.route-heading{padding:11px 12px;border-bottom:1px solid #293a48;display:grid;gap:4px}
 .route-heading strong{font-size:11px}.route-heading span,.route-foot{font-size:10px;color:var(--muted)}
-.route-stops{max-height:260px;overflow:auto}
-.route-stop{width:100%;display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:7px;text-align:left;border:0!important;border-bottom:1px solid #202d39!important;border-radius:0!important;padding:7px 9px!important;font-size:11px!important}
-.route-stop:last-child{border-bottom:0!important}.route-stop-index{width:18px;height:18px;border:1px solid #426c67;border-radius:50%;display:grid;place-items:center;color:#9be2d2;font-size:9px}
+.route-stops{max-height:300px;overflow:auto}
+.route-stop{width:100%;display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;text-align:left;border:0!important;border-bottom:1px solid #202d39!important;border-radius:0!important;padding:9px 11px!important;font-size:11px!important}
+.route-stop:last-child{border-bottom:0!important}.route-stop-index{width:20px;height:20px;border:1px solid #426c67;border-radius:50%;display:grid;place-items:center;color:#9be2d2;font-size:9px}
 .route-stop small{font-size:9px;color:var(--muted)}.route-foot{padding:7px 9px;border-top:1px solid #253341}
 .status{position:absolute;z-index:4;bottom:12px;left:12px;padding:7px 10px;font-size:10px;color:var(--muted);max-width:calc(100% - 24px)}
 .maplibregl-ctrl-group{background:#111a24!important;border:1px solid var(--line)!important}
@@ -69,9 +75,9 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 @media(max-width:700px){
  .topbar{top:7px;left:7px;right:7px;gap:6px}.brand{padding:7px 9px}.brand small{display:none}.brand strong{font-size:11px}
  .toolbar{gap:1px;padding:3px}.toolbar button{padding:7px 8px;font-size:11px}
- .panel{left:7px;right:7px;top:auto;bottom:58px;width:auto;max-height:min(58dvh,500px);border-radius:9px}
+ .panel{left:8px;right:8px;top:auto;bottom:58px;width:auto;max-height:min(72dvh,650px);border-radius:13px}
  .panel.collapsed{transform:translateY(calc(100% + 68px))}
- .panel-head{padding:11px 13px 9px}.panel-body{padding:11px 13px 13px}
+ .panel-head{padding:13px 15px 11px}.panel-body{padding:13px 15px 15px}
  .status{left:7px;bottom:7px;font-size:9px}.maplibregl-ctrl-bottom-right{bottom:46px!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
@@ -84,7 +90,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
   <div class="brand"><div class="logo" aria-hidden="true">R</div><div><strong>RAILWAY LIVE</strong><small>Jabodetabek railway map</small></div></div>
   <div class="toolbar"><button id="panel-toggle" title="Tampilkan / sembunyikan panel" aria-expanded="true">☷ Panel</button><button id="locate" title="Gunakan lokasi saya">◎ Lokasi</button><button id="reset" title="Kembali ke Jabodetabek">⌖ Reset</button></div>
  </header>
- <aside class="panel" id="control-panel"><div class="panel-head"><div><h2>Jaringan kereta</h2></div><button class="panel-close" id="panel-close" aria-label="Tutup panel">×</button></div><div class="panel-body">
+ <aside class="panel" id="control-panel"><div class="panel-head"><div class="panel-heading-copy"><span class="panel-kicker">NETWORK EXPLORER</span><h2>Jaringan kereta</h2><p>Jelajahi rel dan stasiun Jabodetabek</p></div><button class="panel-close" id="panel-close" aria-label="Tutup panel">×</button></div><div class="panel-body">
 
   <div class="field"><label for="station-search">Cari stasiun</label><div class="search-wrap"><span>⌕</span><input id="station-search" type="search" list="station-options" placeholder="Ketik nama stasiun…" autocomplete="off" aria-label="Cari nama stasiun"><datalist id="station-options"></datalist></div></div>
   <div class="field"><label for="area">Fokus wilayah (kamera)</label><select id="area"><option value="all">Jabodetabek</option><option value="jakarta">Jakarta</option><option value="bekasi">Bekasi</option><option value="bogor">Bogor</option><option value="depok">Depok</option><option value="tangerang">Tangerang</option></select></div>
@@ -95,7 +101,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
   <div class="section-title-row"><h3>Objek dipilih</h3></div>
   <div id="selection" class="muted selection-empty">Pilih stasiun atau jalur rel pada peta untuk melihat detailnya.</div>
   <div class="divider"></div>
-  <div class="counts"><div class="count-card"><strong id="station-count">—</strong><span>Stasiun terlihat</span></div><div class="count-card"><strong id="track-count">—</strong><span>Segmen rel terlihat</span></div></div>
+  <div class="counts"><div class="count-card"><span class="count-label">STASIUN</span><strong id="station-count">—</strong><small>terlihat di peta</small></div><div class="count-card"><span class="count-label">SEGMEN REL</span><strong id="track-count">—</strong><small>terlihat di peta</small></div></div>
   <div class="stat" style="margin-top:9px"><span>Sumber data</span><strong>OpenStreetMap</strong></div>
   <div id="data-state" class="loading"><i class="pulse"></i><span>Menghubungkan ke data OpenStreetMap…</span></div>
   <div class="divider"></div>
